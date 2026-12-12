@@ -88,13 +88,13 @@ async fn accept_offer_selects_multiple_principal_utxos_and_activates_offer() -> 
     assert!(
         lender_principal_before
             .iter()
-            .all(|utxo| utxo.amount() < TEST_PRINCIPAL_AMOUNT),
+            .all(|utxo| utxo.amount().unwrap() < TEST_PRINCIPAL_AMOUNT),
         "no single UTXO should cover the principal alone"
     );
     assert_eq!(
         lender_principal_before
             .iter()
-            .map(|utxo| utxo.amount())
+            .map(|utxo| utxo.amount().unwrap())
             .sum::<u64>(),
         PRINCIPAL_PARTS.iter().sum::<u64>()
     );
@@ -121,7 +121,7 @@ async fn accept_offer_selects_multiple_principal_utxos_and_activates_offer() -> 
     assert!(
         borrower
             .signer()
-            .get_provider()
+            .get_provider()?
             .fetch_scripthash_utxos(&accept.active_offer.get_script_pubkey())?
             .iter()
             .any(|utxo| utxo.outpoint.txid == accept_txid),
@@ -132,7 +132,7 @@ async fn accept_offer_selects_multiple_principal_utxos_and_activates_offer() -> 
     assert!(
         borrower
             .signer()
-            .get_provider()
+            .get_provider()?
             .fetch_scripthash_utxos(&principal_auth.get_script_pubkey())?
             .iter()
             .any(|utxo| {

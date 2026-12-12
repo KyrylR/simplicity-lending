@@ -3,7 +3,7 @@ use lending_contracts::programs::asset_auth_vault::{
 };
 use lending_contracts::programs::program::SimplexProgram;
 
-use simplex::transaction::{FinalTransaction, PartialInput, PartialOutput, RequiredSignature};
+use simplex::transaction::{FinalTransaction, NativeSignature, PartialInput, PartialOutput};
 
 use super::setup::{
     check_vault_amount, issue_auth_assets, make_confidential, prepare_vault_asset,
@@ -59,7 +59,7 @@ fn supplies_to_vault_with_explicit_input(context: simplex::TestContext) -> anyho
     ));
     ft.add_input(
         PartialInput::new(supplier_auth_utxo),
-        RequiredSignature::NativeEcdsa,
+        Some(NativeSignature::Ecdsa),
     );
 
     let expected_vault_balance = asset_auth_vault_utxo.explicit_amount() + amount_to_supply;
@@ -68,7 +68,7 @@ fn supplies_to_vault_with_explicit_input(context: simplex::TestContext) -> anyho
 
     ft.add_input(
         PartialInput::new(utxo_to_supply),
-        RequiredSignature::NativeEcdsa,
+        Some(NativeSignature::Ecdsa),
     );
 
     signer.broadcast(&ft)?.wait()?;
@@ -106,15 +106,15 @@ fn supplies_to_vault_with_several_explicit_inputs(
 
     ft.add_input(
         PartialInput::new(supplier_auth_utxo.clone()),
-        RequiredSignature::NativeEcdsa,
+        Some(NativeSignature::Ecdsa),
     );
     ft.add_input(
         PartialInput::new(first_utxo_to_supply),
-        RequiredSignature::NativeEcdsa,
+        Some(NativeSignature::Ecdsa),
     );
     ft.add_input(
         PartialInput::new(second_utxo_to_supply),
-        RequiredSignature::NativeEcdsa,
+        Some(NativeSignature::Ecdsa),
     );
 
     ft.add_output(PartialOutput::new(
@@ -162,11 +162,11 @@ fn supplies_to_vault_with_confidential_input(context: simplex::TestContext) -> a
 
     ft.add_input(
         PartialInput::new(conf_utxo_to_supply),
-        RequiredSignature::NativeEcdsa,
+        Some(NativeSignature::Ecdsa),
     );
     ft.add_input(
         PartialInput::new(supplier_auth_utxo.clone()),
-        RequiredSignature::NativeEcdsa,
+        Some(NativeSignature::Ecdsa),
     );
 
     let expected_vault_balance = asset_auth_vault_utxo.explicit_amount() + amount_to_supply;

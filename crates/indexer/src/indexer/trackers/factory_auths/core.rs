@@ -1,4 +1,4 @@
-use simplex::simplicityhl::elements::{OutPoint, Transaction, TxOut, Txid, hashes::Hash};
+use simplex::simplicityhl::elements::{OutPoint, Transaction, TxOut, Txid};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -179,7 +179,7 @@ impl FactoryAuthsTracker {
             return false;
         };
 
-        asset_id.into_inner().0.as_slice() == factory_identity.factory_asset_id.as_slice()
+        asset_id.to_byte_array().as_slice() == factory_identity.factory_asset_id.as_slice()
             && amount == 1
     }
 
@@ -190,7 +190,7 @@ impl FactoryAuthsTracker {
         log_message: &'static str,
     ) -> anyhow::Result<()> {
         let new_outpoint = OutPoint {
-            txid: Txid::from_slice(&factory_auth.txid)?,
+            txid: Txid::from_byte_array(factory_auth.txid.as_slice().try_into()?),
             vout: factory_auth.vout as u32,
         };
 

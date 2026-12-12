@@ -62,9 +62,9 @@ impl From<FinalizedAssetAuthVaultParameters> for ActiveAssetAuthVaultParameters 
 impl ActiveAssetAuthVaultParameters {
     pub fn build_arguments(&self) -> AssetAuthVaultArguments {
         AssetAuthVaultArguments {
-            vault_asset_id: self.vault_asset_id.into_inner().0,
-            keeper_auth_asset_id: self.keeper_asset_id.into_inner().0,
-            supplier_auth_asset_id: self.supplier_asset_id.into_inner().0,
+            vault_asset_id: self.vault_asset_id.to_byte_array(),
+            keeper_auth_asset_id: self.keeper_asset_id.to_byte_array(),
+            supplier_auth_asset_id: self.supplier_asset_id.to_byte_array(),
             keeper_auth_asset_amount: self.keeper_min_asset_amount,
             finalized_vault_cov_hash: self.finalized_vault_cov_hash,
             is_active: true,
@@ -77,9 +77,9 @@ impl ActiveAssetAuthVaultParameters {
 impl FinalizedAssetAuthVaultParameters {
     pub fn build_arguments(&self) -> AssetAuthVaultArguments {
         AssetAuthVaultArguments {
-            vault_asset_id: self.vault_asset_id.into_inner().0,
-            keeper_auth_asset_id: self.keeper_asset_id.into_inner().0,
-            supplier_auth_asset_id: self.supplier_asset_id.into_inner().0,
+            vault_asset_id: self.vault_asset_id.to_byte_array(),
+            keeper_auth_asset_id: self.keeper_asset_id.to_byte_array(),
+            supplier_auth_asset_id: self.supplier_asset_id.to_byte_array(),
             keeper_auth_asset_amount: self.keeper_min_asset_amount,
             finalized_vault_cov_hash: [0u8; 32],
             is_active: false,

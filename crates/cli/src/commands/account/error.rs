@@ -1,14 +1,13 @@
 use simplex::{
     provider::ProviderError,
     signer::SignerError,
-    simplicityhl::{
-        elements::OutPoint,
-        simplicity::{bitcoin::key::ParsePublicKeyError, hex::HexToArrayError},
-    },
+    simplicityhl::{elements::OutPoint, simplicity::bitcoin::key::ParsePublicKeyError},
 };
 
 #[derive(thiserror::Error, Debug)]
 pub enum AccountCommandError {
+    #[error("Invalid asset ID: {0}")]
+    InvalidAsset(#[source] <simplex::simplicityhl::elements::AssetId as std::str::FromStr>::Err),
     #[error("Not a signer utxo: {0}")]
     NotASignerUTXO(OutPoint),
 
@@ -52,9 +51,6 @@ pub enum AccountCommandError {
 
     #[error("Simplex Provider error: {0}")]
     Provider(#[from] ProviderError),
-
-    #[error("Hex to array error: {0}")]
-    HexToArray(#[from] HexToArrayError),
 
     #[error("Invalid recipient blinding public key `{key}`: {source}")]
     InvalidRecipientBlindingPublicKey {

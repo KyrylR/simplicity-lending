@@ -61,11 +61,11 @@ pub fn select_utxos_for_amount(
     let mut total_amount = 0u64;
 
     for utxo in utxos {
-        if utxo.asset() != asset_id {
+        if utxo.asset().ok()? != asset_id {
             continue;
         }
 
-        total_amount = total_amount.saturating_add(utxo.amount());
+        total_amount = total_amount.saturating_add(utxo.amount().ok()?);
         selected.push(utxo);
 
         if total_amount >= needed_amount {
@@ -84,22 +84,21 @@ pub fn select_utxos_for_amount(
 #[cfg(test)]
 mod tests {
     use simplex::simplicityhl::elements::confidential::{AssetBlindingFactor, ValueBlindingFactor};
-    use simplex::simplicityhl::elements::hashes::Hash;
     use simplex::simplicityhl::elements::{AssetId, OutPoint, TxOut, TxOutSecrets, Txid};
     use simplex::transaction::UTXO;
 
     use super::{SelectedUtxos, select_utxos_for_amount};
 
     fn asset() -> AssetId {
-        AssetId::from_slice(&[0xAAu8; 32]).unwrap()
+        AssetId::from_byte_array([0xAAu8; 32])
     }
 
     fn other_asset() -> AssetId {
-        AssetId::from_slice(&[0xBBu8; 32]).unwrap()
+        AssetId::from_byte_array([0xBBu8; 32])
     }
 
     fn txid(byte: u8) -> Txid {
-        Txid::from_slice(&[byte; 32]).unwrap()
+        Txid::from_byte_array([byte; 32])
     }
 
     fn explicit_utxo(vout: u32, amount: u64, asset_id: AssetId) -> UTXO {
@@ -175,7 +174,12 @@ mod tests {
 
         assert_eq!(selected.utxos().len(), 2);
         assert_eq!(selected.total_amount(), 11_000);
-        assert!(selected.utxos().iter().all(|utxo| utxo.asset() == asset()));
+        assert!(
+            selected
+                .utxos()
+                .iter()
+                .all(|utxo| utxo.asset().unwrap() == asset())
+        );
     }
 
     #[test]
@@ -243,6 +247,6 @@ mod tests {
             select_utxos_for_amount([explicit_utxo(0, 10_000, asset())], asset(), 10_000).unwrap();
         let utxos = selected.into_utxos();
         assert_eq!(utxos.len(), 1);
-        assert_eq!(utxos[0].amount(), 10_000);
+        assert_eq!(utxos[0].amount().unwrap(), 10_000);
     }
 }

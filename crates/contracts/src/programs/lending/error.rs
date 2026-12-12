@@ -1,9 +1,6 @@
 use std::num::TryFromIntError;
 
-use simplex::{
-    provider::ProviderError,
-    simplicityhl::elements::{Txid, hashes::FromSliceError},
-};
+use simplex::{provider::ProviderError, simplicityhl::elements::Txid};
 
 #[derive(thiserror::Error, Debug)]
 pub enum LendingOfferError {
@@ -17,7 +14,7 @@ pub enum LendingOfferError {
     InvalidMetadataBytes(String),
 
     #[error("Failed to convert OP_RETURN asset id bytes to valid asset id: {0}")]
-    FromSlice(#[from] FromSliceError),
+    FromSlice(#[from] std::array::TryFromSliceError),
 
     #[error(transparent)]
     SimplexProvider(#[from] ProviderError),

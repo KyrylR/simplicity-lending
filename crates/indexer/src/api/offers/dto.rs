@@ -2,8 +2,6 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-use simplex::simplicityhl::elements::hex::ToHex;
-
 use crate::api::dto::AssetAmount;
 use crate::api::utils::{format_hex, format_offer_id, format_satoshis};
 use crate::models::{
@@ -21,7 +19,7 @@ impl From<&OfferParticipantModel> for ParticipantShort {
     fn from(value: &OfferParticipantModel) -> Self {
         Self {
             participant_type: value.participant_type,
-            script_pubkey: value.script_pubkey.to_hex(),
+            script_pubkey: hex::encode(&value.script_pubkey),
         }
     }
 }
@@ -173,7 +171,7 @@ impl From<OfferParticipantModel> for ParticipantDto {
         Self {
             offer_id: format_offer_id(value.offer_id),
             participant_type: value.participant_type,
-            script_pubkey: value.script_pubkey.to_hex(),
+            script_pubkey: hex::encode(&value.script_pubkey),
             txid: format_hex(value.txid),
             vout: value.vout as u32,
             created_at_height: value.created_at_height as u64,

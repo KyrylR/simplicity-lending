@@ -5,7 +5,6 @@ use lending_indexer::indexer::{insert_factory, insert_factory_auth_utxo, insert_
 use lending_indexer::models::{FactoryAuthModel, FactoryModel, FactoryStatus, FactoryUtxoModel};
 use lending_session::Session;
 use simplex::provider::SimplicityNetwork;
-use simplex::simplicityhl::elements::hashes::Hash;
 use simplex::simplicityhl::elements::{AssetId, Txid};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -38,7 +37,7 @@ pub async fn seed_active_factory(
 
     let factory = FactoryModel {
         id: factory_id,
-        factory_asset_id: factory_asset_id.into_inner().0.to_vec(),
+        factory_asset_id: factory_asset_id.to_byte_array().to_vec(),
         program_script_pubkey,
         issuing_utxos_count,
         reissuance_flags,
@@ -90,7 +89,7 @@ pub async fn create_and_broadcast_factory(
 
     let tx = session
         .signer()
-        .get_provider()
+        .get_provider()?
         .fetch_transaction(&create_txid)?;
     let auth_vout = tx
         .output

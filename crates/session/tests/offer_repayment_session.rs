@@ -136,14 +136,14 @@ async fn repay_offer_burns_borrower_nft_and_returns_collateral_to_borrower() -> 
             .any(|utxo| {
                 utxo.outpoint.txid == repay_txid
                     && utxo.outpoint.vout == 3
-                    && utxo.amount() == offer.parameters.offer_parameters.collateral_amount
+                    && utxo.amount().unwrap() == offer.parameters.offer_parameters.collateral_amount
             }),
         "collateral must be returned to the borrower's wallet"
     );
     assert!(
         borrower
             .signer()
-            .get_provider()
+            .get_provider()?
             .fetch_scripthash_utxos(
                 &offer
                     .parameters
@@ -160,7 +160,7 @@ async fn repay_offer_burns_borrower_nft_and_returns_collateral_to_borrower() -> 
     assert!(
         borrower
             .signer()
-            .get_provider()
+            .get_provider()?
             .fetch_scripthash_utxos(
                 &offer
                     .parameters

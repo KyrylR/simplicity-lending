@@ -1,6 +1,6 @@
 use simplex::{
     provider::SimplicityNetwork,
-    simplicityhl::elements::{AssetId, Transaction, hex::ToHex},
+    simplicityhl::elements::{AssetId, Transaction},
 };
 
 use lending_contracts::programs::issuance_factory::{IssuanceFactory, IssuanceFactoryParameters};
@@ -121,7 +121,7 @@ impl FactoryCreationsTracker {
             &IndexerEvent::FactoryCreated {
                 id: factory_id,
                 height: block_height,
-                factory_auth_script_pubkey: outputs.auth_script_pubkey.to_hex(),
+                factory_auth_script_pubkey: hex::encode(&outputs.auth_script_pubkey),
             },
         )
         .await?;

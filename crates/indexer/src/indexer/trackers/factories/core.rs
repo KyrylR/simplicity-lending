@@ -1,4 +1,4 @@
-use simplex::simplicityhl::elements::{OutPoint, Transaction, Txid, hashes::Hash};
+use simplex::simplicityhl::elements::{OutPoint, Transaction, Txid};
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -9,7 +9,7 @@ pub fn finalize_strict_and_broadcast(
     let provider = context.get_default_provider();
     let signer = context.get_default_signer();
 
-    let (tx, _) = signer.finalize_strict(ft, 1)?;
+    let (tx, _) = signer.finalize_strict(ft, provider.fetch_fee_rate(1)?)?;
     let receipt = provider.broadcast_transaction(&tx)?;
     Ok(receipt.txid())
 }

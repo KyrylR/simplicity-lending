@@ -1,6 +1,6 @@
 use sqlx::PgPool;
 
-use simplex::simplicityhl::elements::{OutPoint, Txid, hashes::Hash, hex::ToHex};
+use simplex::simplicityhl::elements::{OutPoint, Txid};
 
 use crate::{
     db::DbTx,
@@ -39,7 +39,7 @@ pub async fn load_offer_utxos_cache(db: &PgPool) -> anyhow::Result<WatchCache<Of
 
     for rec in offer_rows {
         let outpoint = OutPoint {
-            txid: Txid::from_slice(&rec.txid)?,
+            txid: Txid::from_byte_array(rec.txid.as_slice().try_into()?),
             vout: rec.vout as u32,
         };
         cache.insert(
@@ -63,8 +63,8 @@ pub async fn load_offer_utxos_cache(db: &PgPool) -> anyhow::Result<WatchCache<Of
     name = "Marking offer UTXO as spent in DB",
     skip(sql_tx, outpoint, block_height, txid),
     fields(
-        spent_txid = %txid.to_hex(),
-        txid = %outpoint.txid.to_hex(),
+        spent_txid = %txid,
+        txid = %outpoint.txid,
         vout = %outpoint.vout
     )
 )]
@@ -137,7 +137,7 @@ pub async fn update_offer_status(
 #[tracing::instrument(
     name = "Inserting offer UTXO into DB",
     skip(sql_tx, offer_utxo),
-    fields(offer_id = %offer_utxo.offer_id, txid = %offer_utxo.txid.to_hex(), vout = %offer_utxo.vout)
+    fields(offer_id = %offer_utxo.offer_id, txid = %hex::encode(&offer_utxo.txid), vout = %offer_utxo.vout)
 )]
 pub async fn insert_offer_utxo(
     sql_tx: &mut DbTx<'_>,

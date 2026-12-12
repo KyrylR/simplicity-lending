@@ -12,7 +12,6 @@ use lending_indexer::models::{
     OfferModel, OfferParticipantModel, OfferStatus, OfferUtxoModel, ParticipantType, UtxoType,
 };
 use lending_session::{AcceptOfferTx, CreateOfferParams, OfferParameters, Session};
-use simplex::simplicityhl::elements::hashes::Hash;
 use simplex::simplicityhl::elements::{AssetId, OutPoint, Txid};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -26,7 +25,7 @@ pub const TEST_PRINCIPAL_AMOUNT: u64 = 10_000;
 pub const DEFAULT_LOAN_EXPIRATION_OFFSET: u32 = 60;
 
 pub fn dummy_principal_asset_id() -> AssetId {
-    AssetId::from_slice(&[0x31; 32]).expect("valid dummy principal asset id")
+    AssetId::from_byte_array([0x31; 32])
 }
 
 pub fn offer_params(
@@ -34,12 +33,11 @@ pub fn offer_params(
     principal_asset_id: AssetId,
     loan_expiration_offset: u32,
 ) -> anyhow::Result<CreateOfferParams> {
-    let current_height = session.signer().get_provider().fetch_tip_height()?;
+    let current_height = session.signer().get_provider()?.fetch_tip_height()?;
 
     Ok(CreateOfferParams {
         principal_asset_id,
-        protocol_fee_keeper_asset_id: AssetId::from_slice(&[0x41; 32])
-            .expect("valid protocol fee keeper asset id"),
+        protocol_fee_keeper_asset_id: AssetId::from_byte_array([0x41; 32]),
         offer_parameters: OfferParameters {
             collateral_amount: 3_000,
             principal_amount: TEST_PRINCIPAL_AMOUNT,
@@ -104,7 +102,7 @@ pub async fn create_and_broadcast_offer(
 
     let tx = session
         .signer()
-        .get_provider()
+        .get_provider()?
         .fetch_transaction(&creation_txid)?;
 
     let pending_offer_vout =
